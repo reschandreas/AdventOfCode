@@ -3,7 +3,27 @@ package main
 import (
 	"fmt"
 	"os"
+	"sort"
 )
+
+
+func getStep(instruction string) int {
+	switch instruction {
+	case "r":
+		return 6
+	case "o":
+		return 1
+	case "y":
+		return 2
+	case "g":
+		return 3
+	case "b":
+		return 4
+	case "v":
+		return 5
+	}
+	return 0
+}
 
 var sequence = [6]string{"r", "o", "y", "g", "b", "v"}
 
@@ -42,6 +62,22 @@ func first(program []string) {
 	fmt.Println("whole distance", distance)
 }
 
+func second(program []string) {
+	var slice []string
+	for i := 0; i < len(program); i++ {
+		slice = append(slice, program[i])
+	}
+	sort.Slice(slice, func(i, j int) bool {
+		return getStep(slice[i]) >= getStep(slice[j])
+	});
+
+	for i := 0; i < len(program); i++ {
+		program[i] = slice[i]
+	}
+	first(program)
+}
+
+
 func main() {
 
 	filename := "sample.txt"
@@ -56,5 +92,6 @@ func main() {
 		program = append(program, string(prg[i]))
 	}
 
-	first(program)
+	// first(program)
+	second(program)
 }
