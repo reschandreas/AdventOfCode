@@ -1,6 +1,7 @@
 {
     "editor.inlineSuggest.edits.renderSideBySide": "auto",
     "files.autoSave": "afterDelay",
+    "editor.inlineSuggest.enabled": false,
     "editor.quickSuggestions": {
         "other": "offWhenInlineCompletions",
         "comments": "off",
