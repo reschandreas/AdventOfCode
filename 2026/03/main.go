@@ -3,8 +3,6 @@ package main
 import (
 	"bufio"
 	"fmt"
-
-	// "math"
 	"os"
 	"strings"
 )
@@ -36,16 +34,29 @@ func findSquares(row, col int, matrix [][]string) int {
 	return found
 }
 
-type Coordinate struct {
-	row int
-	col int
+func findSmarterSquares(row, col int, matrix [][]string) int {
+	squares := 0
+	for i := 1; i < len(matrix); i++ {
+		if matrix[row][col] == "#" {
+			if isSquare(row, col, i, 0, matrix) {
+				squares++
+			}
+		}
+	}
+	return squares
 }
 
-type Rectangle struct {
-	top Coordinate
-	bottom Coordinate
-	left Coordinate
-	right Coordinate
+
+func isSquare(row, col, size, rot int, matrix [][]string) bool {
+	if col+rot < len(matrix) && col+size < len(matrix) && row+rot < len(matrix) && col+size-rot < len(matrix) && row+size < len(matrix) && row+size-rot >= 0 && col+size-rot >= 0 {
+		valid := matrix[row][col+rot] == "#" && // left-top
+			matrix[row+rot][col+size] == "#" && // right-top
+			matrix[row+size][col+size-rot] == "#" && // right-bottom
+			matrix[row+size-rot][col] == "#" // left-bottom
+		
+		return valid
+	}
+	return false
 }
 
 func printMatrix(matrix [][]string) {
@@ -55,7 +66,19 @@ func printMatrix(matrix [][]string) {
 		}
 		fmt.Print("\n")
 	}
+	fmt.Print("\n")
+}
 
+func findSmarterSquaresSecond(row, col int, matrix [][]string) int {
+	squares := 0
+	for size := 1; size <= len(matrix); size++ { // size iteration
+		for rot := 0; rot < size; rot++ {
+			if isSquare(row, col, size, rot, matrix) {
+				squares++
+			}
+		}
+	}
+	return squares
 }
 
 func first(matrix [][]string) {
@@ -68,6 +91,28 @@ func first(matrix [][]string) {
 		}
 	}
 	fmt.Println("squares", squares)
+}
+
+func first_again(matrix [][]string) {
+	squares := 0
+	for row := range matrix {
+		for col := 0; col < len(matrix[row]); col++ {
+			if matrix[row][col] == "#" {
+				squares += findSmarterSquares(row, col, matrix)
+			}
+		}
+	}
+	fmt.Println("squares", squares)
+}
+
+func second(matrix [][]string) {
+	squares := 0
+	for row := range matrix {
+		for col := 0; col < len(matrix[row]); col++ {
+			squares += findSmarterSquaresSecond(row, col, matrix)
+		}
+	}
+	fmt.Println("second squares", squares)
 }
 
 func main() {
@@ -85,14 +130,14 @@ func main() {
 
 	for scanner.Scan() {
 		line := scanner.Text()
-		fmt.Println(line)
 		l := strings.Split(line, "")
 		m = append(m, l)
 	}
+	printMatrix(m)
 	if err := scanner.Err(); err != nil {
 		fmt.Println("Error reading file:", err)
 	}
-	fmt.Println("Matrix:", m)
 
 	first(m)
+	second(m)
 }
