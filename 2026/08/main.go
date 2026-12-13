@@ -16,14 +16,14 @@ type Input struct {
 }
 
 type Mover struct {
-	from int
-	to int
+	from  int
+	to    int
 	input string
 }
 
 func (m Mover) String() string {
 	// return fmt.Sprintf("%d -> %d [%s], diff %d", m.from, m.to, m.input, (m.to - m.from) % 5)
-	return fmt.Sprintf("%d", (m.to - m.from) % 5)
+	return fmt.Sprintf("%d", (m.to-m.from)%5)
 }
 
 func getLast(stack string, n int, offset int) (string, []Mover) {
@@ -31,8 +31,8 @@ func getLast(stack string, n int, offset int) (string, []Mover) {
 	helper := make([]Mover, 0)
 	for i := 2*n - 1; i >= n; i-- {
 		helper = append(helper, Mover{
-			from: len(stack) - offset + i - 1,
-			to: len(stack) + result.Len(),
+			from:  len(stack) - offset + i - 1,
+			to:    len(stack) + result.Len(),
 			input: string(stack[i-1]),
 		})
 		result.WriteByte(stack[i-1])
@@ -40,7 +40,7 @@ func getLast(stack string, n int, offset int) (string, []Mover) {
 	return result.String(), helper
 }
 
-func buildLength(input Input)(string, []Mover) {
+func buildLength(input Input) (string, []Mover) {
 	result := input.seed
 	step := 0
 	stop := int64(input.start + input.length)
@@ -58,15 +58,15 @@ func buildLength(input Input)(string, []Mover) {
 }
 
 func first(input Input) {
-	tmp, helper := buildLength(input)
+	tmp, _ := buildLength(input)
 	pwd := tmp[input.start-1 : input.start+input.length-1]
-	for _, v := range helper {
-		fmt.Println(v)
-	}
+	// for _, v := range helper {
+	// 	fmt.Println(v)
+	// }
 	fmt.Println("password is", string(pwd))
 }
 
-func smarter(input Input) ([]int) {
+func smarter(input Input) []int {
 	needed := make([]int, 0)
 	for i, _ := range input.seed {
 		needed = append(needed, i)
@@ -89,14 +89,44 @@ func smarter(input Input) ([]int) {
 	}
 }
 
-func firstAgain(input Input) {
-	tmp := smarter(input)
-	var pwd strings.Builder
-	// for _, v := range tmp[diff:(diff+int(input.length))] {
-	for _, v := range tmp {
-		pwd.WriteByte(input.seed[v])
+func getIteration(index int64, seed int) (int64, int64) {
+	iteration := int64(0)
+	length := int64(seed)
+	for {
+		if length > index {
+			break
+		}
+		iteration++
+		length += iteration
+
 	}
-	fmt.Println("")
+	return iteration, length - (2 * iteration)
+}
+
+func smartest(index, seed int64) int {
+	iteration, length := getIteration(index, int(seed))
+	// fmt.Printf("%d comes from iteration %d\n", index, iteration)
+	if iteration <= 1 {
+		return int(index) % int(seed)
+	}
+	offset := index - (iteration + length)
+	offset = offset
+	base := iteration - 1
+	top := base + iteration
+	newIndex := top - offset - 1
+	// fmt.Println(l - length)
+	return smartest(newIndex, seed)
+}
+
+func second(input Input) {
+	var pwd strings.Builder
+	seedLength := len(input.seed)
+	// tmp := smartest(9, int64(seedLength))
+	// fmt.Println(string(input.seed[tmp]))
+	for i := input.start - 1; i < input.start+input.length - 1; i++ {
+		tmp := smartest(i, int64(seedLength))
+		pwd.WriteByte(input.seed[tmp])
+	}
 
 	fmt.Println("password is", pwd.String())
 }
@@ -139,6 +169,6 @@ func main() {
 
 	first(input)
 
-	// input.start = input.start + 100_000_000_000_000
-	firstAgain(input)
+	input.start = input.start + 100_000_000_000_000
+	second(input)
 }
